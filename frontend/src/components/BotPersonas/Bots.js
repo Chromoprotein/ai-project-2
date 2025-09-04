@@ -5,7 +5,6 @@ import { useMode } from '../../utils/useMode';
 import { useNavigate } from 'react-router-dom';
 import { CiCirclePlus } from "react-icons/ci";
 import BotForm from './BotForm';
-import { MiniSpinner } from '../Reusables/SmallUIElements';
 import BotDetails from './BotDetails';
 import AvatarManager from '../Avatar/AvatarManager';
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
@@ -26,8 +25,12 @@ export default function Bots() {
 
     const initialState = {
         botName: '',
-        instructions: '',
-        userInfo: '', // additional info about the user specifically for that bot
+        tense: '',
+        perspective: '',
+        style: '',
+        plot: '',
+        worldbuilding: '',
+        characters: [],
         traits: [],
     };
 

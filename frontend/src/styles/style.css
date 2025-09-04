@@ -179,6 +179,38 @@ body {
     outline: 2px solid var(--color-pop);
 }
 
+.customSelectMenuButton {
+    border-radius: 20px;
+    border: 1px solid transparent;
+    padding: 10px;
+    font-size:16px;
+    cursor:pointer;
+    text-align:left;
+    display:flex;
+    align-items: center;
+}
+
+.customSelectMenuIcon {
+    color: var(--color-pop);
+    display: flex;
+    align-items: center;
+}
+
+.customSelectMenu {
+    background:white;
+    border-radius: 20px;
+    padding:10px;
+    cursor: pointer;
+}
+
+.customSelectMenuButton:focus {
+    outline: 2px solid var(--color-pop);
+}
+
+.customSelectMenuOption:hover {
+    color: var(--color-pop);
+}
+
 .button {
     border-radius: 20px;
     border:1px solid transparent;

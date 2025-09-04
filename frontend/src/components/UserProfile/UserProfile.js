@@ -3,16 +3,15 @@ import { useMode } from "../../utils/useMode";
 import { FaEdit } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import axiosInstance from "../../utils/axiosInstance";
-import { MdDeleteForever } from "react-icons/md";
-import { FaPlusCircle } from "react-icons/fa";
+import { ProfileField } from "../Reusables/ProfileField";
 import { FaEye } from "react-icons/fa";
 import IconButton from "../Reusables/IconButton";
 import BackButton from '../Reusables/BackButton';
 import { useChats } from "../../utils/useChats";
-import { MiniSpinner } from "../Reusables/SmallUIElements";
 import AvatarManager from "../Avatar/AvatarManager";
 import useAvatarToggler from "../Avatar/useAvatarToggler";
 import { SkeletonProfile } from "../Reusables/Skeletons";
+import DynamicTextareas from "../Reusables/DynamicTextareaList";
 
 export default function UserProfile() {
 
@@ -77,27 +76,6 @@ export default function UserProfile() {
         }
     };
 
-    const handleAddGoal = () => {
-        setFormData({
-            ...formData, 
-            currentGoals: [...formData.currentGoals, { id: Date.now(), goal: "" }]
-        });
-    }
-
-    const handleRemoveGoal = (id) => {
-        setFormData({
-            ...formData,
-            currentGoals: formData.currentGoals.filter(goal => goal.id !== id)
-        });
-    }
-
-    const handleChangeGoal = (id, value) => {
-        setFormData({
-            ...formData,
-            currentGoals: formData.currentGoals.map(goal => goal.id === id ? {...goal, goal: value} : goal)
-        });
-    }
-
     const buttons = (
         <>
             <BackButton />
@@ -106,11 +84,10 @@ export default function UserProfile() {
     );
 
     const formFields = [
-        { label: "Username", type: "text", name: "username", value: formData?.username, onChange: handleChange },
-        { label: "Email (never shared with bots)", type: "text", name: "email", value: formData?.email, onChange: handleChange },
-        { label: "About me", type: "text", name: "aboutMe", value: formData?.aboutMe, onChange: handleChange, inputType: "textarea" },
-        { label: "My interests and hobbies", type: "text", name: "interestsHobbies", value: formData?.interestsHobbies, onChange: handleChange, inputType: "textarea" },
-        { label: "My current mood", type: "text", name: "currentMood", value: formData?.currentMood, onChange: handleChange }
+        { label: "Username", type: "text", name: "username", value: formData?.username },
+        { label: "Email (never shared with bots)", type: "text", name: "email", value: formData?.email },
+        { label: "About me", type: "text", name: "aboutMe", value: formData?.aboutMe, inputType: "textarea" },
+        { label: "My interests, favorite books, inspirations, etc.", type: "text", name: "interestsHobbies", value: formData?.interestsHobbies, inputType: "textarea" },
     ];
 
     const emptyField = <p className="emptyField">This field is empty</p>;
@@ -131,11 +108,32 @@ export default function UserProfile() {
                         setIsSubmit={setIsSubmit}
                     />
 
-                    <ProfileFields formFields={formFields} edit={edit} emptyField={emptyField} />
+                    {/*Some textareas*/}
+                    {formFields.map(({ label, type, name, value, inputType }) => {
+                        return <ProfileField
+                            label={label} 
+                            type={type} 
+                            name={name} 
+                            value={value} 
+                            onChange={handleChange} 
+                            inputType={inputType} 
+                            edit={edit} 
+                            emptyField={emptyField}
+                        />
+                    })}
 
-                    <ProfileGoals formData={formData} edit={edit} handleChangeGoal={handleChangeGoal} emptyField={emptyField} handleRemoveGoal={handleRemoveGoal} />
-
-                    <AddGoals edit={edit} formData={formData} handleAddGoal={handleAddGoal} />
+                    {/*Add 1-3 writing goals*/}
+                    <DynamicTextareas
+                        items={formData.currentGoals}
+                        setItems={(newGoals) =>
+                            setFormData({ ...formData, currentGoals: newGoals })
+                        }
+                        labelPrefix="Writing goal"
+                        maxItems={3}
+                        fieldKey="goal"
+                        edit={edit}
+                        emptyField={emptyField}
+                    />
 
                     {edit && <div className="formItem">
                         <button className="button" type="submit">
@@ -157,71 +155,5 @@ export default function UserProfile() {
                 </div>}
             </form>
         </Layout>
-    );
-}
-
-function AddGoals({ edit, formData, handleAddGoal}) {
-    return (
-        <>
-            {edit && 
-                <>
-                    {formData.currentGoals.length < 3 ? 
-                        <IconButton changeClass="textButton" func={handleAddGoal} icon={<FaPlusCircle/>} text="Goal" />
-                    : 
-                        <div className="formItem">
-                            <div className="formInfo">You can enter max. 3 goals</div>    
-                        </div>
-                    }
-                </>
-            }
-        </>
-    )
-}
-
-function ProfileGoals({ formData, edit, handleChangeGoal, emptyField, handleRemoveGoal }) {
-    return (
-        <>
-            {formData && formData.currentGoals?.map((field, index) => (
-                <div key={field.id} className="formItem">
-                    <div className="spacedItemsWrapper">
-                        <label className="smallLabel">My goal {index+1}</label>
-                        {edit && <button type="button" className="iconButton" onClick={() => handleRemoveGoal(field.id)}>
-                            <MdDeleteForever/>
-                        </button>}
-                    </div>
-                    {edit ? 
-                        <textarea
-                            type="text"
-                            value={field.goal}
-                            onChange={(e) => handleChangeGoal(field.id, e.target.value)}
-                        ></textarea> 
-                    :
-                        <>{field.goal.length > 0 ? <p>{field.goal}</p> : <>{emptyField}</>}</>
-                    }
-                </div>
-            ))}
-        </>
-    );
-}
-
-function ProfileFields({ formFields, edit, emptyField }) {
-    return (
-        <>
-            {formFields.map(({ label, type, name, value, onChange, inputType }) => (
-                <div key={name} className="formItem">
-                    <label className="smallLabel">{label}</label>
-                    {edit ?
-                        <>
-                            {inputType === "textarea" ?
-                                <textarea type={type} name={name} value={value} onChange={onChange}></textarea> : 
-                                <input type={type} name={name} value={value} className="inputElement" onChange={onChange} />
-                            }
-                        </> 
-                    : 
-                        <>{value && value.length > 0 ? <p>{value}</p> : <>{emptyField}</>}</>
-                    }
-                </div>
-            ))}
-        </>
     );
 }

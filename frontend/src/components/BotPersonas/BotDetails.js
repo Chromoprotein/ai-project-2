@@ -23,13 +23,34 @@ export default function BotDetails({bot}) {
             </div>
 
             <p>
-                <span className="smallLabel">Instructions: </span>
-                {bot.instructions ? bot.instructions : <span className="italic">No instructions added</span>}
+                <span className="smallLabel">Perspective: </span>
+                {bot.perspective ? bot.perspective : <span className="italic">No perspective added</span>}
             </p>
 
             <p>
-                <span className="smallLabel">Extra knowledge about the user: </span>
-                {bot.userInfo ? bot.userInfo : <span className="italic">No extra user information added</span>}
+                <span className="smallLabel">Tense: </span>
+                {bot.tense ? bot.tense : <span className="italic">No tense added</span>}
+            </p>
+
+            <p>
+                <span className="smallLabel">Style: </span>
+                {bot.style ? bot.style : <span className="italic">No style added</span>}
+            </p>
+
+            <p>
+                <span className="smallLabel">Worldbuilding: </span>
+                {bot.worldbuilding ? bot.worldbuilding : <span className="italic">No Worldbuilding added</span>}
+            </p>
+
+            <p>
+                <span className="smallLabel">Plot: </span>
+                {bot.plot ? bot.plot : <span className="italic">No plot added</span>}
+            </p>
+
+            <p>
+                <span className="smallLabel">Characters: </span>
+                {bot.characters ? bot.characters.map(character => <p>{character.character}</p>) 
+                : <span  className="italic">No characters added</span>}
             </p>
         </>
     );

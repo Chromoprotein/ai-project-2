@@ -22,7 +22,7 @@ export const processTraits = (traits, sliderData) => {
         .map((t) => `${t.trait} (${t.score})`) 
         .join(", ");
     
-    return `You have the following traits: ${traitDescriptions}. The maximum value is 100.`;
+    return `Your writing style should have the following traits: ${traitDescriptions}. The maximum value is 100. \n\n`;
 };
 
 export const processSharedData = (sharedData) => {
@@ -32,29 +32,46 @@ export const processSharedData = (sharedData) => {
 
     let processedGoals = null;
     if (sharedData?.sharedGoals?.length > 0) {
-        processedGoals = sharedData.sharedGoals.map((goal, index) => (`Goal ${index + 1}. ${goal.goal}`)).toString();
+        processedGoals = sharedData.sharedGoals.map((goal, index) => (`Goal ${index + 1}. ${goal.goal}`)).join("\n");
     }
 
     const processedSharedData = 
-        (sharedData?.shareUsername ? `The user's name is ${sharedData?.shareUsername}` : "") + 
-        (sharedData?.shareAboutMe ? ` Information about the user: ${sharedData?.shareAboutMe}` : "") +
-        (sharedData?.shareInterestsHobbies ? ` The user's interests and hobbies: ${sharedData?.shareInterestsHobbies}` : "") +
-        (sharedData?.shareCurrentMood ? ` The user's current mood: ${sharedData?.shareCurrentMood}` : "") + 
-        (processedGoals ? ` The user's current goals: ${processedGoals}` : "");
+        (sharedData?.shareUsername ? `The user's name is ${sharedData?.shareUsername}.\n` : "") + 
+        (sharedData?.shareAboutMe ? `Information about the user: ${sharedData?.shareAboutMe}\n` : "") +
+        (sharedData?.shareInterestsHobbies ? `The user's interests, inspirations, etc: ${sharedData?.shareInterestsHobbies}\n` : "") +
+        (processedGoals ? `The user's long-term writing goals:\n${processedGoals}` : "");
 
     return processedSharedData;
 };
 
-export const makeFullSystemPrompt = (botName, instructions, traits, sliderData, userInfo, sharedData) => {
+const processCharacters = (characters) => {
+    if (Object.keys(characters).length === 0) {
+        return null;
+    }
+
+    return characters.map(character => `${character.character}\n`).join("");
+}
+
+export const makeFullSystemPrompt = (lastActiveBot, sliderData) => {
+
+    const {botName, style, tense, perspective, plot, worldbuilding, characters, traits, sharedData} = lastActiveBot;
 
     const processedTraits = processTraits(traits, sliderData);
     const processedSharedData = processSharedData(sharedData);
+    const processedCharacters = processCharacters(characters);
 
-    const prompt = (botName ? `Your name is ${botName}` : '') +
-        (instructions ? ` ${instructions}` : '') +
-        (processedTraits ? ` ${processedTraits}` : '') +
-        (processedSharedData ? ` ${processedSharedData}` : '') +
-        (userInfo ? ` Additional information about the user: ${userInfo}` : '');
+    const prompt = (botName ? `You are a writing assistant named ${botName}. ` : '') +
+        (tense ? `Always write in: ${tense}. ` : '') +
+        (perspective ? `Always write in: ${perspective}.\n\n` : '') +
+        (style ? `Writing style guide:\n${style}` : '') +
+        (processedTraits ? `${processedTraits}` : '') +
+
+        (plot || worldbuilding || characters ? `Background information about the story:\n` : '') +
+        (plot ? `${plot}\n\n` : '') +
+        (worldbuilding ? `${worldbuilding}\n\n` : '') +
+        (characters ? `Important characters:\n${processedCharacters}\n` : '') +
+
+        (processedSharedData ? `${processedSharedData}` : '');
 
     return {
         role: "system",

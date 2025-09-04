@@ -40,10 +40,6 @@ const userSchema = new Schema({
             id: { type: Number, required: false }, 
         },
     ],
-    currentMood: {
-        type:String,
-        required:false,
-    },
     sharedWithBots: [
         {
             botId: {
@@ -53,7 +49,6 @@ const userSchema = new Schema({
             shareUsername: { type: Boolean, default: true },
             shareAboutMe: { type: Boolean, default: false },
             shareInterestsHobbies: { type: Boolean, default: false },
-            shareCurrentMood: { type: Boolean, default: false },
             sharedGoals: [
                 { type: Number } // Array of IDs of goals the user wants to share
             ]

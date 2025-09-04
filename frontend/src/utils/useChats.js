@@ -30,7 +30,6 @@ export function useChats() {
         aboutMe: '',
         interestsHobbies: '',
         currentGoals: [],
-        currentMood: '',
         sharedWithBots: []
     });
 
@@ -48,7 +47,6 @@ export function useChats() {
                     aboutMe: user.aboutMe,
                     interestsHobbies: user.interestsHobbies,
                     currentGoals: user.currentGoals.length > 0 ? user.currentGoals : [],
-                    currentMood: user.currentMood,
                     sharedWithBots: user.sharedWithBots.length > 0 ? user.sharedWithBots : []
                 });
                 return response.data;
@@ -92,9 +90,13 @@ export function useChats() {
                         botId: bot._id,
                         botName: bot.botName,
                         avatar: bot.avatar,
-                        instructions: bot.instructions,
+                        style: bot.style,
+                        tense: bot.tense,
+                        perspective: bot.perspective,
+                        plot: bot.plot,
+                        worldbuilding : bot.worldbuilding,
+                        characters: bot.characters?.length > 0 ? bot.characters : [],
                         traits: bot.traits?.length > 0 ? JSON.parse(bot.traits) : [],
-                        userInfo: bot.userInfo,
                         sharedData: {}
                     };
                 setLastActiveBot(formattedBot);
@@ -131,7 +133,6 @@ export function useChats() {
                         shareUsername: sharedData.shareUsername ? userResult.username : null,
                         shareAboutMe: sharedData.shareAboutMe ? userResult.aboutMe : null,
                         shareInterestsHobbies: sharedData.shareInterestsHobbies ? userResult.interestsHobbies : null,
-                        shareCurrentMood: sharedData.shareCurrentMood ? userResult.currentMood : null,
                         sharedGoals: userResult.currentGoals.filter((g) => sharedData.sharedGoals.includes(g.id))
                     }
                     : null
@@ -166,9 +167,13 @@ export function useChats() {
                         botId: chat.botId._id,
                         botName: chat.botId.botName,
                         avatar: chat.botId.avatar,
-                        instructions: null,
+                        style: null,
+                        tense: null,
+                        perspective: null,
+                        plot: null,
+                        worldbuilding : null,
+                        characters: [],
                         traits: [],
-                        userInfo: null,
                         sharedData: {}
                     });
                 }
@@ -234,9 +239,13 @@ export function useChats() {
                         botId: bot._id,
                         botName: bot.botName,
                         avatar: bot.avatar,
-                        instructions: bot.instructions,
-                        traits: bot.traits?.length > 0 ? JSON.parse(bot.traits) : [],
-                        userInfo: bot.userInfo
+                        style: bot.style,
+                        tense: bot.tense,
+                        perspective: bot.perspective,
+                        plot: bot.plot,
+                        worldbuilding : bot.worldbuilding,
+                        characters: bot.characters?.length > 0 ? bot.characters : [],
+                        traits: bot.traits?.length > 0 ? JSON.parse(bot.traits) : []
                     }
                 ));
                 setBots(formattedBots);

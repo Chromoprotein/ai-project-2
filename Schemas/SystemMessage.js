@@ -10,18 +10,36 @@ const systemMessageSchema = new Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   },
-  instructions: { // a component of the system message
+  tense: {
+    type: String,
+    required: false
+  },
+  perspective: {
+    type: String,
+    required: false
+  },
+  style: {
     type: String,
     required: true,
   },
-  traits: { // a component of the system message
+  worldbuilding: {
     type: String,
     required: false
   },
-  userInfo: { // a component of the system message
+  plot: {
     type: String,
     required: false
   },
+  traits: { 
+    type: String,
+    required: false
+  },
+  characters: [
+    {
+        character: { type: String, required: false },
+        id: { type: Number, required: false }, 
+    },
+  ],
   avatar: { 
     type: String,
     required: false

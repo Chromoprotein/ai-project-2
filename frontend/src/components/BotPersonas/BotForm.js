@@ -9,6 +9,10 @@ import { MdDeleteForever } from "react-icons/md";
 import { RiCollapseDiagonal2Line } from "react-icons/ri";
 import IconButton from "../Reusables/IconButton";
 import { useDeleteWarning } from "../Reusables/useDeleteWarning";
+import CustomSelect from "../Reusables/CustomSelect";
+import { ProfileField } from "../Reusables/ProfileField";
+import DynamicTextareas from "../Reusables/DynamicTextareaList";
+import ClickableCheckbox from "../Reusables/ClickableCheckbox";
 
 export default function BotForm({ userData, initialState, initialSharedData, edit, toggleEdit, setIsSubmit }) {
 
@@ -19,7 +23,7 @@ export default function BotForm({ userData, initialState, initialSharedData, edi
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    const { deleteWarning, toggleDeleteWarning, confirmMessage } = useDeleteWarning("Are you sure you want to permanently delete this bot?", () => deleteBot(formData.botId))
+    const { deleteWarning, toggleDeleteWarning, confirmMessage } = useDeleteWarning("Are you sure you want to permanently delete this assistant?", () => deleteBot(formData.botId))
 
     const toggleAdvanced = () => {
         setShowAdvanced((prev) => !prev);
@@ -91,27 +95,74 @@ export default function BotForm({ userData, initialState, initialSharedData, edi
         }
     };
 
+    const formFields = [
+        { label: "Assistant's name", type: "text", name: "botName", value: formData?.botName },
+        { label: "Writing style", type: "text", name: "style", value: formData?.style, inputType: "textarea" },
+        { label: "Your story's world", type: "text", name: "worldbuilding", value: formData?.worldbuilding, inputType: "textarea" },
+        { label: "Plot summary", type: "text", name: "plot", value: formData?.plot, inputType: "textarea" },
+    ];
+
+    const shareableFields = [
+        { key: "shareUsername", label: "Username", value: userData.username },
+        { key: "shareAboutMe", label: "About me", value: userData.shareAboutMe },
+        { key: "shareInterestsHobbies", label: "My interests, favorite books, inspirations, etc.", value: userData.interestsHobbies },
+    ];
+
+    const customSelects = [
+        { name: "perspective", value: formData.perspective, options: ["Third person limited", "First person", "Third person omniscient", "Second person"] },
+        { name: "tense", value: formData.tense, options: ["Past tense", "Present tense"] }
+    ]
+
+    const emptyField = <p className="emptyField">This field is empty</p>;
+
     return (
         <div className="formBackground">
         <form onSubmit={handleSubmit} className="formContainer">
 
             <div className="formItem">
-                <h1>{edit ? "Edit" : "New"} bot persona</h1>
+                <h1>{edit ? "Edit" : "New"} writing assistant</h1>
             </div>
 
-            <div className="formItem">
-                <label className="smallLabel">Name *</label>
-                <input className="inputElement" type="text" name="botName" value={formData.botName} onChange={handleChange} />
-            </div>
+            {/*Some text fields*/}
+            {formFields.map(({ label, type, name, value, inputType }) => {
+                return <ProfileField
+                    label={label} 
+                    type={type} 
+                    name={name} 
+                    value={value} 
+                    onChange={handleChange} 
+                    inputType={inputType} 
+                    edit={edit} 
+                    emptyField={emptyField}
+                />
+            })}
 
-            <div className="formItem">
-                <label className="smallLabel">Instructions *
-                </label>
-                <textarea type="text" name="instructions" value={formData.instructions} onChange={handleChange}></textarea>
-            </div>
+            {/*Some dropdown menus*/}
+            {customSelects.map(({ name, value, options }) => {
+                return <CustomSelect 
+                    name={name} 
+                    value={value} 
+                    options={options} 
+                    onChange={handleChange} 
+                />
+            })}
 
+            {/*add characters. You can change how many text fields are added*/}
+            <DynamicTextareas
+                items={formData.characters}
+                setItems={(characters) => // characters is the updated array from setItems
+                    setFormData({ ...formData, characters: characters })
+                }
+                labelPrefix="Character"
+                maxItems={10}
+                fieldKey="character"
+                edit={edit}
+                emptyField={emptyField}
+            />
+
+            {/*Stylistic traits of the bot*/}
             <div className="formItem">
-                <label className="smallLabel">Traits</label>
+                <label className="smallLabel">Style traits</label>
 
                 {sliderData.map(traitPair => {
                     // Find the current score for this slider's ID
@@ -147,85 +198,39 @@ export default function BotForm({ userData, initialState, initialSharedData, edi
                 <label className="smallLabel">Select profile data to share</label>
             </div>
 
-            <div className={`clickableText ${sharedData.shareUsername && "clickedText"}`} onClick={() => setSharedData((prev) => ({...prev, shareUsername: !prev.shareUsername}))}>
-                <label className="smallLabel">Username</label>
-                <p>{userData.username}</p>
-                <input // Hidden checkbox for accessibility
-                    type="checkbox"
-                    checked={sharedData.shareUsername}
-                    style={{ display: "none" }}
-                    onChange={() => {}}
+            {/*Choose user data to share*/}
+            {shareableFields.map(({ key, label, value }) => (
+                <ClickableCheckbox
+                    key={key}
+                    label={label}
+                    value={value}
+                    isSelected={sharedData[key]}
+                    onToggle={() =>
+                        setSharedData((prev) => ({ ...prev, [key]: !prev[key] }))
+                    }
                 />
-            </div>
+            ))}
 
-            <div className={`clickableText ${sharedData.shareAboutMe && "clickedText"}`} onClick={() => setSharedData((prev) => ({...prev, shareAboutMe: !prev.shareAboutMe}))}>
-                <label className="smallLabel">About Me</label>
-                <p>{userData.aboutMe}</p>
-                <input // Hidden checkbox for accessibility
-                    type="checkbox"
-                    checked={sharedData.shareAboutMe}
-                    style={{ display: "none" }}
-                    onChange={() => {}}
-                />
-            </div>
-
-            <div className={`clickableText ${sharedData.shareInterestsHobbies && "clickedText"}`} onClick={() => setSharedData((prev) => ({...prev, shareInterestsHobbies: !prev.shareInterestsHobbies}))}>
-                <label className="smallLabel">Interests & Hobbies</label>
-                <p>{userData.interestsHobbies}</p>
-                <input
-                    type="checkbox"
-                    checked={sharedData.shareInterestsHobbies}
-                    style={{ display: "none" }}
-                    onChange={() => {}}
-                />
-            </div>
-
-            <div className={`clickableText ${sharedData.shareCurrentMood && "clickedText"}`} onClick={() => setSharedData((prev) => ({...prev, shareCurrentMood: !prev.shareCurrentMood}))}>
-                <label className="smallLabel">Current Mood</label>
-                <p>{userData.currentMood}</p>
-                <input
-                    type="checkbox"
-                    checked={sharedData.shareCurrentMood}
-                    style={{ display: "none" }}
-                    onChange={() => {}}
-                />
-            </div>
-
-            <label className="smallLabel leftText">Current goals</label>
-            <>
-                {userData.currentGoals.map((goal) => {
-                    const isSelected = sharedData.sharedGoals?.includes(goal.id) || false;
-                    
-                    return (
-                        <div
-                            key={goal.id}
-                            className={`clickableText ${isSelected && "clickedText"}`}
-                            onClick={() => {
-                                setSharedData((prev) => ({
-                                    ...prev,
-                                    sharedGoals: isSelected
-                                        ? prev.sharedGoals.filter((goalId) => goalId !== goal.id)
-                                        : [...prev.sharedGoals, goal.id]
-                                }));
-                            }}
-                        >
-                            {goal.goal}
-                            {/* Hidden checkbox for accessibility */}
-                            <input
-                                type="checkbox"
-                                checked={isSelected}
-                                onChange={() => {}} // No direct onChange; handled by div click
-                                style={{ display: "none" }} // Hide the checkbox
-                            />
-                        </div>
-                    );
-                })}
-            </>
-
-            <div className="formItem">
-                <label className="smallLabel">Additional information bot should know about you:</label>
-                <textarea type="text" name="userInfo" value={formData.userInfo} onChange={handleChange}></textarea>
-            </div>
+            {/*Choose writing goals to share*/}
+            {userData.currentGoals.map((goal) => {
+                const isSelected = sharedData.sharedGoals?.includes(goal.id) || false;
+                return (
+                    <ClickableCheckbox
+                        key={goal.id}
+                        label="Goal"
+                        value={goal.goal}
+                        isSelected={isSelected}
+                        onToggle={() =>
+                            setSharedData((prev) => ({
+                                ...prev,
+                                sharedGoals: isSelected
+                                    ? prev.sharedGoals.filter((id) => id !== goal.id)
+                                    : [...prev.sharedGoals, goal.id],
+                            }))
+                        }
+                    />
+                );
+            })}
 
             <div className="botButtons">
                 <IconButton type="submit" changeClass="botButton" icon={<FaSave/>} text="Submit" />

@@ -181,7 +181,7 @@ const categorizeChat = async (userMessage, res) => {
 
     try {
         const messages = [
-            {role: "system", content: "Choose the category that is the best fit for the user's message. The possible categories are: Facts, Tutorials, Brainstorming, Coding, Writing, Image Generation, Image Analysis, Social Chat, Fun and Memes, Serious Chat, Support, Opinion, Vent. If the message doesn't fit in any of these categories, you can make one up or use Other. Respond with only the category's name without quotation marks or markdown."},
+            {role: "system", content: "Choose the category that is the best fit for the user's message. The possible categories are: Scenes, Worldbuilding, Plotting, Character Development, Brainstorming, Image Generation, Research, Editing, and Writing Chit-Chat. If the message doesn't fit in any of these categories, you can make one up or use Other. Respond with only the category's name without quotation marks or markdown."},
             userMessage
         ]
 
@@ -397,13 +397,13 @@ exports.newSystemMessage = async (req, res) => {
 
     try {
         const { formData, sharedData } = req.body;
-        const { botName, instructions, userInfo, traits } = formData;
+        const { botName, tense, perspective, style, plot, worldbuilding, characters, traits } = formData;
 
         const userId = req.id;
 
-        if(botName && instructions) { // mandatory fields
+        if(botName && style) { // mandatory fields
 
-            const bot = await SystemMessage.create({ botName, userId, instructions, traits: JSON.stringify(traits), userInfo });
+            const bot = await SystemMessage.create({ botName, userId, tense, perspective, style, worldbuilding, plot, characters, traits: JSON.stringify(traits) });
             if(bot) {
 
                 const user = await User.findById(userId);
@@ -425,7 +425,7 @@ exports.newSystemMessage = async (req, res) => {
             }
         } else {
             res.status(500).json({
-                message: "Name and instructions are required",
+                message: "Name and style are required",
                 error: error.message,
             });
         }
@@ -443,13 +443,13 @@ exports.editBot = async (req, res) => {
 
     try {
         const { formData, sharedData } = req.body;
-        const { botId, botName, instructions, userInfo, traits } = formData;
+        const { botId, botName, tense, perspective, style, plot, worldbuilding, characters, traits } = formData;
 
         const userId = req.id;
 
-        if (!botId || !botName || !instructions) { // mandatory fields
+        if (!botId || !botName || !style) { // mandatory fields
             return res.status(400).json({
-                message: "Bot ID, name, and instructions are required",
+                message: "Bot ID, name, and style are required",
             });
         }
 
@@ -462,9 +462,13 @@ exports.editBot = async (req, res) => {
         }
 
         existingBot.botName = botName;
-        existingBot.instructions = instructions;
+        existingBot.style = style;
+        existingBot.tense = tense;
+        existingBot.perspective = perspective;
+        existingBot.plot = plot;
+        existingBot.worldbuilding = worldbuilding;
+        existingBot.characters = characters; // ???
         existingBot.traits = JSON.stringify(traits);
-        existingBot.userInfo = userInfo;
 
         await existingBot.save();
 
@@ -646,16 +650,16 @@ exports.generateAvatar = async (req, res) => {
             if (!existingEntity) {
                 return res.status(404).json({ message: "Bot not found or does not belong to the user" });
             }
-            description = existingEntity.instructions 
-                ? `Generate an avatar for a bot based on its instructions. Don't try to include every detail, instead choose a couple of traits of the bot. The bot's instructions: ${existingEntity.instructions}.`
-                : "Generate an avatar for a chatbot.";
+            description = existingEntity.worldbuilding || existingEntity.plot || existingEntity.style 
+                ? `Generate an avatar for a writing assistant based on what kind of a story it's designed for. Don't try to include every detail, instead choose a couple of traits. Information about the story: ${existingEntity.plot || ''} ${existingEntity.worldbuilding || ''} ${existingEntity.style || ''}`
+                : "Generate an avatar for a writing assistant.";
         } else {
             existingEntity = await User.findOne({ _id: userId });
             if (!existingEntity) {
                 return res.status(404).json({ message: "User not found" });
             }
             description = existingEntity.aboutMe || existingEntity.interestsHobbies
-                ? `Generate an avatar for a user based on their profile. Don't try to include every detail, instead choose a couple of traits of the user. About them: ${existingEntity.aboutMe || ''} Interests and hobbies: ${existingEntity.interestsHobbies || ''}`
+                ? `Generate an avatar for a user based on their profile. Don't try to include every detail, instead choose a couple of traits of the user. About them: ${existingEntity.aboutMe || ''} Interests: ${existingEntity.interestsHobbies || ''}`
                 : "Generate a general user avatar.";
         }
 

@@ -92,7 +92,7 @@ export default function App() {
 
     // The chat is new (no messages yet) and a bot is selected
     if (messages.length === 0 && lastActiveBot) {
-      const fullSystemPrompt = makeFullSystemPrompt(lastActiveBot?.botName, lastActiveBot?.instructions, lastActiveBot?.traits, sliderData, lastActiveBot?.userInfo, lastActiveBot?.sharedData);
+      const fullSystemPrompt = makeFullSystemPrompt(lastActiveBot, sliderData);
 
       allMessages = [fullSystemPrompt];
       addMessage(fullSystemPrompt);

@@ -150,7 +150,7 @@ exports.updateUser = async (req, res) => {
 
     try {
 
-      const { username, email, avatar, aboutMe, interestsHobbies, currentGoals, currentMood } = req.body;
+      const { username, email, avatar, aboutMe, interestsHobbies, currentGoals } = req.body;
       const userId = req.id;
     
       if (!username || !email) { // mandatory fields
@@ -173,7 +173,6 @@ exports.updateUser = async (req, res) => {
       user.aboutMe = aboutMe;
       user.interestsHobbies = interestsHobbies;
       user.currentGoals = currentGoals;
-      user.currentMood = currentMood;
 
       await user.save();
 

@@ -1,30 +1,20 @@
 # ai-project
 
-A chatbot with the OpenAI API that has chat folders.
+A writing assistant chatbot that uses the OpenAI API. React / Node.js / MongoDB
 
 # Features
 
-- Text generation and Dall-e image generation
+- Add information about your story, characters, preferred writing style, and long-term writing goals into custom instructions
+
+- Create multiple chatbots for different projects
+
+- Chats are automatically sorted into folders
+
+- Dall-e image generation
 
 - Vision (image analysis)
 
 - Text to speech
-
-- MongoDB database for the chats
-
-- Chats are automatically sorted into folders
-
-- Custom instructions as bot personas; several can be saved
-
-- Minor features:
-
-    - Function calling/tool for toggling light/dark mode
-
-    - "Download image" button
-
-    - "Copy text to clipboard" button
-
-    - Automatic titles for the chats
 
 ## My to-do list:
 
@@ -32,24 +22,22 @@ A chatbot with the OpenAI API that has chat folders.
 
     - Renaming chats
 
-    - Deleting chats (with multiple selection)
+    - Deleting chats
 
     - Editing and resending a message
 
-    - Emoji keyboard
+    - Editing the AI's message in the website
 
-    - Saving prompts
+    - Saving prompts for later use
 
 - Improve the folders:
 
     - Search function for folders
 
-    - Custom folder categories
-
-    - Moving chats to a different folder with multiple drag-and-drop
+    - Moving chats to a different folder with drag-and-drop
 
 - Fixes:
 
-    - cache user data
-
     - remove the unique username index
+
+    - prevent accidental double posting
